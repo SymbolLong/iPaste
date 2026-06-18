@@ -4,7 +4,7 @@ import KeyboardShortcuts
 extension KeyboardShortcuts.Name {
     static let toggleClipboardPanel = Self(
         "toggleClipboardPanel",
-        default: .init(.c, modifiers: [.command, .shift])
+        default: .init(.v, modifiers: [.command, .shift])
     )
 
     static let toggleVerticalClipboard = Self(
