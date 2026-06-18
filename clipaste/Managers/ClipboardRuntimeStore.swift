@@ -175,6 +175,11 @@ final class ClipboardRuntimeStore: ObservableObject {
     }
 
     func setSyncEnabled(_ enabled: Bool) {
+        guard ClipboardModelContainerFactory.isCloudSyncAvailable || !enabled else {
+            appendDiagnostic(level: .warning, message: "当前构建不支持 iCloud 同步，已忽略开启请求")
+            return
+        }
+
         guard enabled != isSyncEnabled else {
             pendingSyncEnabled = nil
             appendDiagnostic(level: .info, message: "忽略重复的同步开关请求：\(enabled ? "开启" : "关闭")")
