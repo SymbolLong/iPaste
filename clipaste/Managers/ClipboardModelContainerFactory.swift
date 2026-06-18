@@ -26,6 +26,17 @@ final class ClipboardModelContainerFactory: @unchecked Sendable {
     // 仅用于 CloudKit preflight / 诊断；是否启用同步由用户设置决定。
     static let cloudKitContainerIdentifier = "iCloud.com.long.ipaste"
 
+    /// 当前构建是否具备 iCloud 同步能力。
+    /// Debug 构建的 entitlements 不含 iCloud（供免费账号本机签名），故关闭；
+    /// Release 构建 entitlements 含 iCloud，开启。
+    static var isCloudSyncAvailable: Bool {
+        #if DEBUG
+        return false
+        #else
+        return true
+        #endif
+    }
+
     private init() {}
 
     func makeRuntime(syncEnabled: Bool) throws -> ClipboardRuntime {
