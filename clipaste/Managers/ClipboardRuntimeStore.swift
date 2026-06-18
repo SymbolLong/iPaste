@@ -72,6 +72,7 @@ final class ClipboardRuntimeStore: ObservableObject {
         self.bootstrapper = ClipboardStoreBootstrapper()
 
         let preferredSyncEnabled = defaults.bool(forKey: Keys.syncEnabled)
+        let effectiveSyncEnabled = preferredSyncEnabled && ClipboardModelContainerFactory.isCloudSyncAvailable
         self.lastSyncDate = defaults.object(forKey: Keys.lastSyncDate) as? Date
         self.runtimeGeneration = UUID()
         self.diagnosticsEntries = []
@@ -79,7 +80,7 @@ final class ClipboardRuntimeStore: ObservableObject {
         self.cloudRuntime = nil
         self.pendingSyncEnabled = nil
 
-        var resolvedSyncEnabled = preferredSyncEnabled
+        var resolvedSyncEnabled = effectiveSyncEnabled
         var initialSyncError: String?
         var initialDiagnostics: [ClipboardSyncDiagnosticEntry] = []
         let runtime: ClipboardRuntime
@@ -87,8 +88,8 @@ final class ClipboardRuntimeStore: ObservableObject {
         var initialCloudRuntime: ClipboardRuntime?
 
         do {
-            runtime = try containerFactory.makeRuntime(syncEnabled: preferredSyncEnabled)
-            if preferredSyncEnabled {
+            runtime = try containerFactory.makeRuntime(syncEnabled: effectiveSyncEnabled)
+            if effectiveSyncEnabled {
                 initialCloudRuntime = runtime
             } else {
                 initialLocalRuntime = runtime
@@ -96,11 +97,11 @@ final class ClipboardRuntimeStore: ObservableObject {
             initialDiagnostics.append(
                 ClipboardSyncDiagnosticEntry(
                     level: .info,
-                    message: "初始化运行时成功，默认路由：\(preferredSyncEnabled ? "cloud" : "local")"
+                    message: "初始化运行时成功，默认路由：\(effectiveSyncEnabled ? "cloud" : "local")"
                 )
             )
         } catch {
-            guard preferredSyncEnabled else {
+            guard effectiveSyncEnabled else {
                 fatalError("Failed to initialize clipboard runtime: \(error)")
             }
 
@@ -128,6 +129,14 @@ final class ClipboardRuntimeStore: ObservableObject {
             }
         }
 
+        if preferredSyncEnabled && !ClipboardModelContainerFactory.isCloudSyncAvailable {
+            initialDiagnostics.append(
+                ClipboardSyncDiagnosticEntry(
+                    level: .warning,
+                    message: "检测到同步偏好为开启，但当前构建不支持 iCloud，已在本地降级运行（偏好已保留）"
+                )
+            )
+        }
         self.isSyncEnabled = resolvedSyncEnabled
         self.localRuntime = initialLocalRuntime
         self.cloudRuntime = initialCloudRuntime
