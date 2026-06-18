@@ -689,7 +689,7 @@ struct ClipboardHeaderView: View {
             }
 
             Button("Send Feedback") {
-                if let url = URL(string: "mailto:your_email@example.com?subject=iPaste%20Feedback") {
+                if let url = URL(string: "mailto:877857078@qq.com?subject=iPaste%20Feedback") {
                     NSWorkspace.shared.open(url)
                 }
             }

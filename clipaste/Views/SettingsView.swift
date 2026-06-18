@@ -66,7 +66,7 @@ struct SettingsView: View {
                                 SidebarLabel(
                                     tab: tab,
                                     isSelected: selectedTab == tab,
-                                    showsUpdateBadge: tab == .about && appUpdateViewModel.shouldShowUpdateBadge
+                                    showsUpdateBadge: false
                                 )
                             }
                             .buttonStyle(.plain)
