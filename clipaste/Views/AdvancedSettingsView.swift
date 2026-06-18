@@ -98,12 +98,18 @@ private extension AdvancedSettingsView {
             Toggle(isOn: syncEnabledBinding) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Sync via iCloud")
-                    Text("Seamlessly sync clipboard history across all Macs signed in with the same Apple ID.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if ClipboardModelContainerFactory.isCloudSyncAvailable {
+                        Text("Seamlessly sync clipboard history across all Macs signed in with the same Apple ID.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("iCloud sync is unavailable in this development build. It will be available in signed Release builds.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
-            .disabled(runtimeStore.isSyncing)
+            .disabled(runtimeStore.isSyncing || !ClipboardModelContainerFactory.isCloudSyncAvailable)
 
             if runtimeStore.isSyncEnabled {
                 HStack {
